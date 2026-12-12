@@ -276,7 +276,7 @@
                             </div>
                         </div>
                         <div class="flex items-center gap-2">
-                            <input id="customLogoUrlInput" type="text" placeholder="Of plak directe afbeeldings-URL van het Hubo-logo..." class="flex-1 bg-hubo-slate border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-hubo-yellow">
+                            <input id="customLogoUrlInput" type="text" placeholder="Of plak een eigen logo-URL (PNG/SVG)..." class="flex-1 bg-hubo-slate border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-hubo-yellow">
                             <button id="applyLogoUrlBtn" type="button" class="px-3.5 py-2 rounded-xl bg-hubo-yellow text-black text-xs font-bold hover:bg-yellow-300 transition-colors shrink-0">
                                 URL toepassen
                             </button>
@@ -284,26 +284,35 @@
                     </div>
                 </div>
 
-                <!-- Standard Slides Visibility Toggles -->
+                <!-- Standard Slides Visibility Toggles & Editor -->
                 <div class="bg-[#141414] p-5 rounded-2xl border border-white/10 space-y-3">
-                    <h3 class="font-display font-bold text-sm uppercase tracking-wider text-gray-400">Vaste onderdelen in de roulatie</h3>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                        <label class="flex items-center gap-2.5 p-3 rounded-xl bg-hubo-slate/60 border border-white/10 cursor-pointer">
-                            <input id="toggleWelcomeSlideInput" type="checkbox" checked class="w-4 h-4 accent-hubo-yellow rounded">
-                            <span class="text-sm font-semibold text-white">Welkom Hubo Erica</span>
-                        </label>
-                        <label class="flex items-center gap-2.5 p-3 rounded-xl bg-hubo-slate/60 border border-white/10 cursor-pointer">
-                            <input id="toggleZagerijInput" type="checkbox" checked class="w-4 h-4 accent-hubo-yellow rounded">
-                            <span class="text-sm font-semibold text-white">Eigen Zagerij</span>
-                        </label>
-                        <label class="flex items-center gap-2.5 p-3 rounded-xl bg-hubo-slate/60 border border-white/10 cursor-pointer">
-                            <input id="toggleNewsSlideInput" type="checkbox" checked class="w-4 h-4 accent-hubo-yellow rounded">
-                            <span class="text-sm font-semibold text-white">Nieuwspagina</span>
-                        </label>
-                        <label class="flex items-center gap-2.5 p-3 rounded-xl bg-hubo-slate/60 border border-white/10 cursor-pointer">
-                            <input id="toggleServicesInput" type="checkbox" checked class="w-4 h-4 accent-hubo-yellow rounded">
-                            <span class="text-sm font-semibold text-white">Onze Services</span>
-                        </label>
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-display font-bold text-sm uppercase tracking-wider text-gray-400">Standaard dia's (aan/uit zetten of teksten wijzigen)</h3>
+                        <span class="text-xs text-gray-400">Vink uit om te verbergen</span>
+                    </div>
+                    <div id="standardSlidesList" class="space-y-2">
+                        <!-- Dynamically populated standard slides with toggle & edit button -->
+                    </div>
+                </div>
+
+                <!-- Standard Slide Edit Form (Hidden unless editing a standard slide) -->
+                <div id="standardSlideEditCard" class="hidden bg-[#141414] p-5 rounded-2xl border border-hubo-yellow space-y-4">
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 id="standardEditFormTitle" class="font-display font-bold text-base text-hubo-yellow">
+                            Standaard dia bewerken
+                        </h3>
+                        <button id="cancelStandardEditBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-gray-200 transition-colors">
+                            Sluiten
+                        </button>
+                    </div>
+                    <div id="standardEditFields" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                    <div class="flex justify-end gap-2">
+                        <button id="resetSingleStandardBtn" type="button" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-gray-300 transition-colors">
+                            Standaardtekst herstellen
+                        </button>
+                        <button id="saveStandardEditBtn" type="button" class="px-5 py-2.5 rounded-xl bg-hubo-yellow text-black font-bold text-sm hover:bg-yellow-300 transition-colors shadow">
+                            Wijzigingen opslaan
+                        </button>
                     </div>
                 </div>
 
@@ -410,6 +419,46 @@
            ========================================================================== */
         const STORAGE_KEY = 'hubo_erica_narrowcasting_v1';
 
+        const DEFAULT_STANDARD_SLIDES = {
+            welcome: {
+                enabled: true,
+                name: 'Welkom Hubo Erica',
+                storeName: 'ERICA',
+                subtitle: 'Uw lokale bouwmarkt & maatwerkspecialist',
+                quote: '“Welkom in onze winkel!”'
+            },
+            zagerij: {
+                enabled: true,
+                name: 'Eigen Zagerij & Vakwerk',
+                badge: 'HUBO ERICA • VAKWERK & MAATWERK',
+                title: 'Onze eigen zagerij: tot op de millimeter op maat.',
+                description: 'Plaatmateriaal, balken, vensterbanken of een complete kastenwand nodig? In onze eigen machinale werkplaats in Erica zagen en bewerken wij alles exact volgens uw tekening.',
+                quote: '“Neem gerust uw zaaglijst mee naar de balie, wij denken graag met u mee!”',
+                footerNote: 'MDF • Multiplex • Timmerpanelen'
+            },
+            hubo2: {
+                enabled: true,
+                name: 'Hubo Landelijk Maatwerk (hubo2)',
+                badge: 'LANDELIJK MAATWERK KANAAL',
+                title: 'Te groot of te zwaar? Wij bezorgen aan huis.',
+                description: 'Van maatwerk deuren tot complete kastenwanden en plaatmateriaal: wij meten het bij u in, maken het op maat en bezorgen en monteren alles vakkundig bij u thuis.',
+                iframeUrl: 'http://narrowcasting.dgnretail.nl/hubo2'
+            },
+            news: {
+                enabled: true,
+                name: 'Actueel Nieuws (Drenthe & NOS)',
+                title: 'Actueel Nieuws • 2× Drenthe & 4× Nederland',
+                subtitle: 'Automatisch ververst via RTV Drenthe & NOS'
+            },
+            services: {
+                enabled: true,
+                name: 'Onze Services (9× Ontzorgen)',
+                badge: '9× ONTZORGEN IN ERICA & OMSTREKEN',
+                title: 'Onze services voor iedere klus',
+                quote: '“Vraag het gerust aan onze vakmensen!”'
+            }
+        };
+
         const DEFAULT_CONFIG = {
             durationSeconds: 12,
             enableWelcomeSlide: true,
@@ -417,6 +466,7 @@
             enableZagerij: true,
             enableNewsSlide: true,
             enableServices: true,
+            standardSlides: JSON.parse(JSON.stringify(DEFAULT_STANDARD_SLIDES)),
             customLogo: '',
             customProjects: [
                 {
@@ -436,12 +486,30 @@
             return [];
         }
 
+        function mergeStandardSlides(parsed) {
+            const base = JSON.parse(JSON.stringify(DEFAULT_STANDARD_SLIDES));
+            if (parsed.enableWelcomeSlide === false) base.welcome.enabled = false;
+            if (parsed.enableZagerij === false) base.zagerij.enabled = false;
+            if (parsed.enableHubo2 === false) base.hubo2.enabled = false;
+            if (parsed.enableNewsSlide === false) base.news.enabled = false;
+            if (parsed.enableServices === false) base.services.enabled = false;
+            if (parsed.standardSlides) {
+                for (const key of Object.keys(base)) {
+                    if (parsed.standardSlides[key]) {
+                        base[key] = { ...base[key], ...parsed.standardSlides[key] };
+                    }
+                }
+            }
+            return base;
+        }
+
         function loadConfig() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     const merged = { ...DEFAULT_CONFIG, ...parsed };
+                    merged.standardSlides = mergeStandardSlides(parsed);
                     if (Array.isArray(merged.customProjects)) {
                         merged.customProjects = merged.customProjects.map(p => ({
                             ...p,
@@ -475,6 +543,7 @@
         let slideElapsedMs = 0;
         let lastTickTime = performance.now();
         let editingProjectIndex = null;
+        let editingStandardKey = null;
         let draftFormImages = [];
         let draggedDraftImgIdx = null;
         let draggedProjectIdx = null;
@@ -745,36 +814,35 @@
             const container = document.getElementById('slidesContainer');
             const indicators = document.getElementById('slideIndicators');
             activeSlides = [];
+            const std = appConfig.standardSlides || DEFAULT_STANDARD_SLIDES;
 
             // SLIDE 0: Welkom Hubo Erica (Groot geel Hubo-logo met ERICA eronder op zwarte achtergrond)
-            if (appConfig.enableWelcomeSlide !== false) {
+            if (std.welcome && std.welcome.enabled) {
+                const w = std.welcome;
                 activeSlides.push({
                     id: 'slide-welcome-erica',
-                    label: 'Welkom Hubo Erica',
+                    label: w.name || 'Welkom Hubo Erica',
                     hideTopLeftLogo: true,
                     html: `
                         <div class="w-full h-full flex flex-col items-center justify-center bg-[#000000] px-16 py-8 relative overflow-hidden">
-                            <!-- Subtiele gele gloed & hoeklijnen in Hubo-stijl -->
                             <div class="absolute w-[780px] h-[780px] rounded-full bg-hubo-yellow/[0.06] blur-3xl pointer-events-none"></div>
                             <div class="absolute inset-8 rounded-[36px] border border-hubo-yellow/20 pointer-events-none"></div>
 
                             <div class="relative z-10 flex flex-col items-center text-center">
-                                <!-- Groot Geel Hubo Script Logo -->
                                 <div class="drop-shadow-[0_12px_35px_rgba(250,207,64,0.22)]">
                                     ${getHuboScriptLogoHtml('yellow', 'h-52 w-auto')}
                                 </div>
 
-                                <!-- ERICA er strak onder in Hubo-geel -->
                                 <div class="mt-3 flex flex-col items-center">
                                     <span class="font-display font-black text-[84px] leading-none tracking-[0.22em] text-hubo-yellow uppercase pl-[0.22em]">
-                                        ERICA
+                                        ${escapeHtml(w.storeName || 'ERICA')}
                                     </span>
                                     <div class="w-40 h-1.5 bg-hubo-yellow rounded-full mt-5"></div>
                                     <p class="mt-5 text-3xl font-semibold text-white tracking-wide">
-                                        Uw lokale bouwmarkt &amp; maatwerkspecialist
+                                        ${escapeHtml(w.subtitle || 'Uw lokale bouwmarkt & maatwerkspecialist')}
                                     </p>
                                     <p class="font-script text-4xl text-hubo-yellow mt-2 leading-normal">
-                                        “Welkom in onze winkel!”
+                                        ${escapeHtml(w.quote || '“Welkom in onze winkel!”')}
                                     </p>
                                 </div>
                             </div>
@@ -784,26 +852,27 @@
             }
 
             // SLIDE 1: Hubo Erica — Eigen Zagerij & Vakwerk
-            if (appConfig.enableZagerij !== false) {
+            if (std.zagerij && std.zagerij.enabled) {
+                const z = std.zagerij;
                 activeSlides.push({
                     id: 'slide-zagerij',
-                    label: 'Zagerij & Maatwerk',
+                    label: z.name || 'Zagerij & Maatwerk',
                     html: `
                         <div class="w-full h-full grid grid-cols-12 bg-gradient-to-br from-[#141414] via-[#0B0B0B] to-[#000000] px-16 pt-32 pb-14 gap-12 items-center relative overflow-hidden">
                             <div class="absolute -right-24 -top-24 w-[620px] h-[620px] rounded-full bg-hubo-yellow/10 blur-3xl pointer-events-none"></div>
                             
                             <div class="col-span-7 space-y-6 z-10">
                                 <div class="inline-flex items-center gap-2.5 bg-hubo-yellow text-black font-extrabold text-base px-5 py-2 rounded-full uppercase tracking-wide shadow">
-                                    <span>HUBO ERICA • VAKWERK &amp; MAATWERK</span>
+                                    <span>${escapeHtml(z.badge || 'HUBO ERICA • VAKWERK & MAATWERK')}</span>
                                 </div>
                                 <h1 class="font-extrabold text-6xl leading-[1.08] tracking-tight text-white">
-                                    Onze eigen zagerij: <span class="text-hubo-yellow">tot op de millimeter</span> op maat.
+                                    ${escapeHtml(z.title || 'Onze eigen zagerij: tot op de millimeter op maat.')}
                                 </h1>
                                 <p class="text-2xl text-gray-200 font-normal leading-relaxed max-w-3xl">
-                                    Plaatmateriaal, balken, vensterbanken of een complete kastenwand nodig? In onze eigen machinale werkplaats in Erica zagen en bewerken wij alles exact volgens uw tekening.
+                                    ${escapeHtml(z.description || '')}
                                 </p>
                                 <div class="font-script text-4xl text-hubo-yellow pt-1">
-                                    “Neem gerust uw zaaglijst mee naar de balie, wij denken graag met u mee!”
+                                    ${escapeHtml(z.quote || '')}
                                 </div>
                                 <div class="grid grid-cols-3 gap-5 pt-2">
                                     <div class="bg-black border-2 border-hubo-yellow/60 rounded-2xl p-5">
@@ -838,7 +907,7 @@
                                         <circle cx="242" cy="128" r="8" fill="#FACF40"/>
                                     </svg>
                                     <div class="mt-6 pt-5 border-t border-white/15 flex items-center justify-between text-base text-gray-200">
-                                        <span>MDF • Multiplex • Timmerpanelen</span>
+                                        <span>${escapeHtml(z.footerNote || 'MDF • Multiplex • Timmerpanelen')}</span>
                                         <span class="text-hubo-yellow font-bold">Vraag ernaar!</span>
                                     </div>
                                 </div>
@@ -906,22 +975,23 @@
             });
 
             // SLIDE 3: Hubo Landelijk Maatwerk Kanaal (hubo2 iframe + graceful fallback)
-            if (appConfig.enableHubo2) {
+            if (std.hubo2 && std.hubo2.enabled) {
+                const h2 = std.hubo2;
                 activeSlides.push({
                     id: 'slide-hubo2',
-                    label: 'Hubo Maatwerk',
+                    label: h2.name || 'Hubo Maatwerk',
                     html: `
                         <div class="w-full h-full relative bg-black flex items-center justify-center overflow-hidden">
                             <div class="w-full h-full grid grid-cols-12 px-16 pt-32 pb-14 gap-12 items-center bg-gradient-to-r from-[#000000] via-[#121212] to-hubo-yellow/15">
                                 <div class="col-span-7 space-y-7 z-10">
                                     <div class="inline-flex items-center gap-2 bg-white text-black font-extrabold text-sm px-5 py-2 rounded-full uppercase">
-                                        <span>LANDELIJK MAATWERK KANAAL</span>
+                                        <span>${escapeHtml(h2.badge || 'LANDELIJK MAATWERK KANAAL')}</span>
                                     </div>
                                     <h2 class="font-extrabold text-6xl leading-tight text-white">
-                                        Te groot of te zwaar? <span class="text-hubo-yellow">Wij bezorgen aan huis.</span>
+                                        ${escapeHtml(h2.title || 'Te groot of te zwaar? Wij bezorgen aan huis.')}
                                     </h2>
                                     <p class="text-2xl text-gray-200 leading-relaxed max-w-3xl">
-                                        Van maatwerk deuren tot complete kastenwanden en plaatmateriaal: wij meten het bij u in, maken het op maat en bezorgen en monteren alles vakkundig bij u thuis.
+                                        ${escapeHtml(h2.description || '')}
                                     </p>
                                     <div class="flex flex-wrap gap-4 pt-2">
                                         <span class="px-5 py-2.5 rounded-xl bg-hubo-yellow text-black font-extrabold text-base">✓ Gratis inmeetservice</span>
@@ -933,7 +1003,7 @@
                                     <div class="bg-hubo-yellow text-black rounded-3xl p-10 shadow-2xl w-full border-4 border-black">
                                         <div class="font-extrabold text-3xl mb-3">Hubo Maatwerk Kanaal</div>
                                         <p class="text-black/85 font-semibold text-lg mb-6">
-                                            Op de Samsung QM65C laadt dit scherm automatisch de live feed van <code class="bg-black/15 px-2 py-0.5 rounded font-mono text-base">narrowcasting.dgnretail.nl/hubo2</code>.
+                                            Op de Samsung QM65C laadt dit scherm automatisch de live feed van <code class="bg-black/15 px-2 py-0.5 rounded font-mono text-base">${escapeHtml(h2.iframeUrl || 'narrowcasting.dgnretail.nl/hubo2')}</code>.
                                         </p>
                                         <div class="bg-black text-hubo-yellow rounded-2xl p-4 flex items-center justify-between">
                                             <span class="font-bold text-base">Status kanaal:</span>
@@ -944,7 +1014,7 @@
                             </div>
 
                             <iframe 
-                                src="http://narrowcasting.dgnretail.nl/hubo2" 
+                                src="${escapeHtml(h2.iframeUrl || 'http://narrowcasting.dgnretail.nl/hubo2')}" 
                                 title="Hubo Maatwerk Kanaal"
                                 class="absolute inset-0 w-full h-full border-0 z-20"
                                 sandbox="allow-scripts allow-same-origin"
@@ -956,7 +1026,8 @@
             }
 
             // SLIDE 4: Regionaal (RTV Drenthe) & Landelijk (NOS) Nieuws Uitgelicht
-            if (appConfig.enableNewsSlide !== false) {
+            if (std.news && std.news.enabled) {
+                const nw = std.news;
                 const sourceList = newsItems.length ? newsItems : FALLBACK_NEWS;
                 const drentheItems = sourceList.filter(i => i.source === 'RTV DRENTHE').slice(0, 2);
                 const nosItems = sourceList.filter(i => i.source === 'NOS NIEUWS').slice(0, 4);
@@ -982,15 +1053,15 @@
 
                 activeSlides.push({
                     id: 'slide-nieuws',
-                    label: 'Actueel Nieuws',
+                    label: nw.name || 'Actueel Nieuws',
                     html: `
                         <div class="w-full h-full flex flex-col justify-between bg-[#0B0B0B] px-16 pt-32 pb-16">
                             <div class="flex items-center justify-between gap-4 border-b border-white/15 pb-4">
                                 <div class="flex items-center gap-4">
                                     <span class="w-4 h-4 rounded-full bg-hubo-yellow"></span>
-                                    <h2 class="font-extrabold text-4xl text-white">Actueel Nieuws • <span class="text-hubo-yellow">2× Drenthe &amp; 4× Nederland</span></h2>
+                                    <h2 class="font-extrabold text-4xl text-white">${escapeHtml(nw.title || 'Actueel Nieuws • 2× Drenthe & 4× Nederland')}</h2>
                                 </div>
-                                <span class="text-base font-semibold text-gray-300 bg-white/5 px-5 py-2 rounded-full border border-white/10">Automatisch ververst via RTV Drenthe &amp; NOS</span>
+                                <span class="text-base font-semibold text-gray-300 bg-white/5 px-5 py-2 rounded-full border border-white/10">${escapeHtml(nw.subtitle || 'Automatisch ververst via RTV Drenthe & NOS')}</span>
                             </div>
 
                             <div class="grid grid-cols-3 grid-rows-2 gap-5 my-auto py-3">
@@ -1025,20 +1096,21 @@
                 });
             }
 
-            // SLIDE 5: Official Hubo Service Apps (Page 22-23 Brand Guidelines: Black tiles, #FACF40 rounded border, white line icons, yellow uppercase titles)
-            if (appConfig.enableServices !== false) {
+            // SLIDE 5: Official Hubo Service Apps (Page 22-23 Brand Guidelines)
+            if (std.services && std.services.enabled) {
+                const sv = std.services;
                 activeSlides.push({
                     id: 'slide-services',
-                    label: 'Onze Services',
+                    label: sv.name || 'Onze Services',
                     html: `
                         <div class="w-full h-full flex flex-col justify-between bg-[#0B0B0B] px-16 pt-32 pb-16">
                             <div class="flex items-end justify-between gap-4">
                                 <div>
-                                    <span class="text-hubo-yellow font-extrabold text-base uppercase tracking-widest">9× ONTZORGEN IN ERICA &amp; OMSTREKEN</span>
-                                    <h2 class="font-extrabold text-5xl text-white mt-1">Onze services voor iedere klus</h2>
+                                    <span class="text-hubo-yellow font-extrabold text-base uppercase tracking-widest">${escapeHtml(sv.badge || '9× ONTZORGEN IN ERICA & OMSTREKEN')}</span>
+                                    <h2 class="font-extrabold text-5xl text-white mt-1">${escapeHtml(sv.title || 'Onze services voor iedere klus')}</h2>
                                 </div>
                                 <div class="font-script text-4xl text-hubo-yellow">
-                                    “Vraag het gerust aan onze vakmensen!”
+                                    ${escapeHtml(sv.quote || '“Vraag het gerust aan onze vakmensen!”')}
                                 </div>
                             </div>
 
@@ -1410,6 +1482,126 @@
             document.getElementById('projectFormCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         };
 
+        const STANDARD_SLIDE_FIELD_DEFS = {
+            welcome: [
+                { key: 'storeName', label: 'Plaatsnaam onder logo' },
+                { key: 'subtitle', label: 'Ondertitel' },
+                { key: 'quote', label: 'Handgeschreven begroeting', full: true }
+            ],
+            zagerij: [
+                { key: 'badge', label: 'Geel label bovenaan' },
+                { key: 'footerNote', label: 'Tekst onder illustratie' },
+                { key: 'title', label: 'Hoofdkop', full: true },
+                { key: 'description', label: 'Omschrijving', full: true },
+                { key: 'quote', label: 'Handgeschreven ondernemerstip', full: true }
+            ],
+            hubo2: [
+                { key: 'badge', label: 'Wit label bovenaan' },
+                { key: 'iframeUrl', label: 'Kanaal URL (standaard hubo2)' },
+                { key: 'title', label: 'Hoofdkop (achtergrond)', full: true },
+                { key: 'description', label: 'Omschrijving', full: true }
+            ],
+            news: [
+                { key: 'title', label: 'Kop boven nieuwspagina' },
+                { key: 'subtitle', label: 'Bronvermelding rechtsboven' }
+            ],
+            services: [
+                { key: 'badge', label: 'Gele subtitel bovenaan' },
+                { key: 'quote', label: 'Handgeschreven quote rechtsboven' },
+                { key: 'title', label: 'Hoofdkop', full: true }
+            ]
+        };
+
+        function renderStandardSlidesManager() {
+            const listEl = document.getElementById('standardSlidesList');
+            if (!listEl) return;
+            const std = appConfig.standardSlides;
+            const keys = ['welcome', 'zagerij', 'hubo2', 'news', 'services'];
+
+            listEl.innerHTML = keys.map(key => {
+                const item = std[key];
+                const isEditing = editingStandardKey === key;
+                return `
+                    <div class="flex items-center justify-between gap-3 bg-hubo-slate/60 border ${isEditing ? 'border-hubo-yellow' : 'border-white/10'} p-3 rounded-2xl">
+                        <label class="flex items-center gap-3 cursor-pointer min-w-0 flex-1">
+                            <input type="checkbox" ${item.enabled ? 'checked' : ''} onchange="toggleStandardSlide('${key}', this.checked)" class="w-4 h-4 accent-hubo-yellow rounded shrink-0">
+                            <div class="truncate">
+                                <div class="text-sm font-bold text-white truncate">${escapeHtml(item.name)}</div>
+                                <div class="text-xs text-gray-400 truncate">${item.enabled ? 'Actief in roulatie' : 'Verborgen op scherm'}</div>
+                            </div>
+                        </label>
+                        <button type="button" onclick="openStandardSlideEditor('${key}')" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-hubo-yellow text-white hover:text-black text-xs font-bold transition-colors shrink-0">
+                            Wijzigen
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.toggleStandardSlide = function(key, checked) {
+            appConfig.standardSlides[key].enabled = checked;
+            if (key === 'welcome') appConfig.enableWelcomeSlide = checked;
+            if (key === 'zagerij') appConfig.enableZagerij = checked;
+            if (key === 'hubo2') appConfig.enableHubo2 = checked;
+            if (key === 'news') appConfig.enableNewsSlide = checked;
+            if (key === 'services') appConfig.enableServices = checked;
+            saveConfig();
+            buildSlides();
+            renderStandardSlidesManager();
+            showToast(checked ? 'Standaard dia ingeschakeld.' : 'Standaard dia verborgen uit roulatie.');
+        };
+
+        window.openStandardSlideEditor = function(key) {
+            editingStandardKey = key;
+            const item = appConfig.standardSlides[key];
+            const defs = STANDARD_SLIDE_FIELD_DEFS[key] || [];
+            document.getElementById('standardEditFormTitle').textContent = `Standaard dia wijzigen: ${item.name}`;
+            document.getElementById('standardEditFields').innerHTML = defs.map(f => `
+                <div class="${f.full ? 'md:col-span-2' : ''}">
+                    <label class="block text-xs font-semibold text-gray-300 mb-1">${escapeHtml(f.label)}</label>
+                    <input type="text" data-std-field="${f.key}" value="${escapeHtml(item[f.key] || '')}" class="w-full bg-hubo-slate border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-hubo-yellow">
+                </div>
+            `).join('');
+            const card = document.getElementById('standardSlideEditCard');
+            card.classList.remove('hidden');
+            renderStandardSlidesManager();
+            card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        };
+
+        document.getElementById('cancelStandardEditBtn').addEventListener('click', () => {
+            editingStandardKey = null;
+            document.getElementById('standardSlideEditCard').classList.add('hidden');
+            renderStandardSlidesManager();
+        });
+
+        document.getElementById('saveStandardEditBtn').addEventListener('click', () => {
+            if (!editingStandardKey) return;
+            const inputs = document.querySelectorAll('#standardEditFields input[data-std-field]');
+            inputs.forEach(inp => {
+                const fieldKey = inp.dataset.stdField;
+                appConfig.standardSlides[editingStandardKey][fieldKey] = inp.value.trim();
+            });
+            saveConfig();
+            buildSlides();
+            editingStandardKey = null;
+            document.getElementById('standardSlideEditCard').classList.add('hidden');
+            renderStandardSlidesManager();
+            showToast('Standaard dia bijgewerkt!');
+        });
+
+        document.getElementById('resetSingleStandardBtn').addEventListener('click', () => {
+            if (!editingStandardKey) return;
+            const wasEnabled = appConfig.standardSlides[editingStandardKey].enabled;
+            appConfig.standardSlides[editingStandardKey] = {
+                ...JSON.parse(JSON.stringify(DEFAULT_STANDARD_SLIDES[editingStandardKey])),
+                enabled: wasEnabled
+            };
+            saveConfig();
+            buildSlides();
+            openStandardSlideEditor(editingStandardKey);
+            showToast('Standaardteksten van deze dia hersteld.');
+        });
+
         window.deleteCustomProject = function(index) {
             appConfig.customProjects.splice(index, 1);
             if (editingProjectIndex === index) {
@@ -1423,12 +1615,11 @@
 
         function openSettingsModal() {
             document.getElementById('slideDurationInput').value = appConfig.durationSeconds || 12;
-            document.getElementById('toggleWelcomeSlideInput').checked = appConfig.enableWelcomeSlide !== false;
-            document.getElementById('toggleHubo2Input').checked = appConfig.enableHubo2 !== false;
-            document.getElementById('toggleZagerijInput').checked = appConfig.enableZagerij !== false;
-            document.getElementById('toggleNewsSlideInput').checked = appConfig.enableNewsSlide !== false;
-            document.getElementById('toggleServicesInput').checked = appConfig.enableServices !== false;
+            document.getElementById('toggleHubo2Input').checked = appConfig.standardSlides.hubo2.enabled !== false;
             document.getElementById('customLogoUrlInput').value = (appConfig.customLogo && !appConfig.customLogo.startsWith('data:')) ? appConfig.customLogo : '';
+            editingStandardKey = null;
+            document.getElementById('standardSlideEditCard').classList.add('hidden');
+            renderStandardSlidesManager();
             resetProjectForm();
             renderSettingsSlidesList();
             settingsModal.classList.remove('hidden');
@@ -1436,11 +1627,9 @@
 
         function closeSettingsModal() {
             appConfig.durationSeconds = Math.max(5, Math.min(60, Number(document.getElementById('slideDurationInput').value) || 12));
-            appConfig.enableWelcomeSlide = document.getElementById('toggleWelcomeSlideInput').checked;
-            appConfig.enableHubo2 = document.getElementById('toggleHubo2Input').checked;
-            appConfig.enableZagerij = document.getElementById('toggleZagerijInput').checked;
-            appConfig.enableNewsSlide = document.getElementById('toggleNewsSlideInput').checked;
-            appConfig.enableServices = document.getElementById('toggleServicesInput').checked;
+            const h2Checked = document.getElementById('toggleHubo2Input').checked;
+            appConfig.enableHubo2 = h2Checked;
+            appConfig.standardSlides.hubo2.enabled = h2Checked;
             saveConfig();
             renderBrandLogos();
             buildSlides();
@@ -1650,7 +1839,9 @@
         document.getElementById('resetDefaultsBtn').addEventListener('click', () => {
             appConfig = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
             saveConfig();
+            renderStandardSlidesManager();
             renderSettingsSlidesList();
+            buildSlides();
             showToast('Standaard dia\'s hersteld.');
         });
 
@@ -1682,9 +1873,11 @@
 
         document.getElementById('resetLogoBtn').addEventListener('click', () => {
             appConfig.customLogo = '';
+            const urlInp = document.getElementById('customLogoUrlInput');
+            if (urlInp) urlInp.value = '';
             saveConfig();
             renderBrandLogos();
-            showToast('Standaard Hubo-scriptlogo hersteld.');
+            showToast('Standaard officieel Hubo-logo hersteld.');
         });
 
         document.getElementById('openSettingsBtn').addEventListener('click', openSettingsModal);
